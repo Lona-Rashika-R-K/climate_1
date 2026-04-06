@@ -1,0 +1,201 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model combined with read-only access to public content.
+ * The core principle is "Authorization Independence," where security decisions are made using data on the document being
+ * accessed, avoiding slow and costly `get()` calls to other documents.
+ *
+ * Data Structure: All user-specific, private data (profiles, actions, quiz attempts, game sessions) is segregated
+ * under a user-specific path: `/users/{userId}`. All public, read-only content (learning topics, game modules)
+ * is stored in top-level collections. This structural separation simplifies security logic.
+ *
+ * Key Security Decisions:
+ * - User Data Isolation: A user can only access data under their own `/users/{userId}` path.
+ * - Public Content: All authenticated users can read from the `/learningTopics` and `/gameModules` collections,
+ *   but no client can write to them. This content is assumed to be managed by an admin with server-side privileges.
+ * - No User Listing: Listing the top-level `/users` collection is disallowed to protect user privacy.
+ * - Denormalization for Security: Subcollections like `ecoActions` and `gameSessions` contain a `userId` field,
+ *   which is validated against the path `userId` on creation to ensure data integrity and simple, fast security rules.
+ *   This is especially critical for nested collections like `gameRounds`, which must also contain a `userId`.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the foundation of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies ownership for an existing document. Used for update/delete.
+     * Ensures the document exists before allowing a state-changing operation.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that the `userId` field within a new document's data
+     * matches the `userId` from the collection path. This enforces relational
+     * integrity at the point of creation.
+     */
+    function isCreatingOwnDocument(userId) {
+      return isOwner(userId) && request.resource.data.userId == userId;
+    }
+
+    /**
+     * Ensures an ownership field is immutable. Used on update operations
+     * to prevent re-assigning a document to a different owner.
+     */
+    function ownerFieldIsImmutable(fieldName) {
+      return request.resource.data[fieldName] == resource.data[fieldName];
+    }
+
+
+    // -------------------------------------------------------------------------
+    // User Data Collections
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Manages user profiles. A user can create their own profile,
+     *   can only read/update their own profile, and cannot list other users.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user with UID 'user123' creates their profile at '/users/user123'.
+     * @deny (list) Any user attempts to list the '/users' collection.
+     * @principle Enforces self-creation and strict document ownership.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('id');
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description A user's logged environmental actions.
+       * @path /users/{userId}/ecoActions/{ecoActionId}
+       * @allow (create) User 'user123' creates an ecoAction with `userId: 'user123'` in the document body.
+       * @deny (read) User 'user456' tries to read an ecoAction at '/users/user123/ecoActions/action_abc'.
+       * @principle Restricts access to a user's own data tree and validates relational integrity.
+       */
+      match /ecoActions/{ecoActionId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnDocument(userId);
+        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description A user's attempts at learning quizzes.
+       * @path /users/{userId}/learningQuizAttempts/{quizAttemptId}
+       * @allow (list) User 'user123' lists all their quiz attempts from '/users/user123/learningQuizAttempts'.
+       * @deny (create) User 'user123' creates a quiz attempt but sets the internal `userId` to 'user456'.
+       * @principle Restricts access to a user's own data tree and validates relational integrity.
+       */
+      match /learningQuizAttempts/{quizAttemptId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnDocument(userId);
+        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description A user's game sessions.
+       * @path /users/{userId}/gameSessions/{gameSessionId}
+       * @allow (delete) User 'user123' deletes their own game session at '/users/user123/gameSessions/session_abc'.
+       * @deny (update) User 'user456' tries to update a game session belonging to 'user123'.
+       * @principle Restricts access to a user's own data tree and validates relational integrity.
+       */
+      match /gameSessions/{gameSessionId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnDocument(userId);
+        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Individual rounds within a user's game session. A denormalized `userId` field
+         *   is required on each round document for authorization independence.
+         * @path /users/{userId}/gameSessions/{gameSessionId}/gameRounds/{gameRoundId}
+         * @allow (create) User 'user123' creates a game round document with a `userId: 'user123'` field.
+         * @deny (create) User 'user123' creates a game round document but omits the `userId` field.
+         * @principle Enforces authorization independence via denormalization in a nested collection.
+         */
+        match /gameRounds/{gameRoundId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isCreatingOwnDocument(userId);
+          allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('userId');
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Public Read-Only Content Collections
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Defines main learning topics. This data is public read-only for any authenticated user
+     *   and cannot be modified by clients.
+     * @path /learningTopics/{topicId}
+     * @allow (get, list) Any authenticated user can read or list learning topics.
+     * @deny (create, update, delete) Any client attempts to write to this collection.
+     * @principle Provides public read-only access to a global, static dataset.
+     */
+    match /learningTopics/{topicId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+
+      /**
+       * @description Defines subtopics for each main learning topic. This data is also public
+       *   read-only for authenticated users.
+       * @path /learningTopics/{topicId}/subtopics/{subtopicId}
+       * @allow (get) Any authenticated user can read a subtopic.
+       * @deny (update) Any client attempts to modify a subtopic.
+       * @principle Provides public read-only access to a global, static dataset.
+       */
+      match /subtopics/{subtopicId} {
+        allow get: if isSignedIn();
+        allow list: if isSignedIn();
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    /**
+     * @description Defines available game modules. This data is public read-only for any authenticated user
+     *   and cannot be modified by clients.
+     * @path /gameModules/{gameModuleId}
+     * @allow (get, list) Any authenticated user can read or list game modules.
+     * @deny (create, update, delete) Any client attempts to write to this collection.
+     * @principle Provides public read-only access to a global, static dataset.
+     */
+    match /gameModules/{gameModuleId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

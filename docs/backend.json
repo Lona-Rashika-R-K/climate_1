@@ -1,0 +1,551 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user account in the EcoBrain Challenge application, storing profile information and overall progress.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's chosen display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, used for identification (not authentication).",
+          "format": "email"
+        },
+        "totalEcoPoints": {
+          "type": "number",
+          "description": "The total cumulative Eco-points (XP) earned by the user from all activities and games."
+        },
+        "level": {
+          "type": "number",
+          "description": "The user's current level, calculated from totalEcoPoints."
+        },
+        "currentStreak": {
+          "type": "number",
+          "description": "The number of consecutive days the user has logged an eco-action."
+        },
+        "lastActionDate": {
+          "type": "string",
+          "description": "The date (YYYY-MM-DD) of the last logged eco-action, used for calculating streaks."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was created.",
+          "format": "date-time"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "description": "Timestamp indicating the user's last login.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "totalEcoPoints",
+        "level",
+        "createdAt"
+      ]
+    },
+    "EcoAction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EcoAction",
+      "type": "object",
+      "description": "Represents an environmental action manually logged by a user, contributing to their overall impact and eco-points.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the EcoAction entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who performed this action. (Relationship: UserProfile 1:N EcoAction)"
+        },
+        "actionType": {
+          "type": "string",
+          "description": "A categorized type of the environmental action (e.g., 'Planting', 'WaterSaving', 'WasteReduction').",
+          "enum": ["Planting", "WaterSaving", "WasteReduction"]
+        },
+        "description": {
+          "type": "string",
+          "description": "A user-provided description of the action, such as 'Planted 2 trees' or 'Saved 10 liters of water'."
+        },
+        "pointsEarned": {
+          "type": "number",
+          "description": "The number of eco-points earned for this specific action."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The numerical value associated with the action (e.g., 2 for '2 trees', 10 for '10 liters')."
+        },
+        "unit": {
+          "type": "string",
+          "description": "The unit of measurement for the action's quantity (e.g., 'trees', 'liters', 'kg')."
+        },
+        "loggedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the action was logged by the user.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "actionType",
+        "description",
+        "pointsEarned",
+        "quantity",
+        "unit",
+        "loggedAt"
+      ]
+    },
+    "LearningTopic": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LearningTopic",
+      "type": "object",
+      "description": "Represents a main educational topic in the Learning section, such as 'Climate Change' or 'Waste Management'.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LearningTopic entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The title or name of the learning topic."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief summary of what the learning topic covers."
+        },
+        "order": {
+          "type": "number",
+          "description": "The display order of this topic within the Learning section."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "order"
+      ]
+    },
+    "LearningSubtopic": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LearningSubtopic",
+      "type": "object",
+      "description": "Represents a subtopic within a main LearningTopic, containing detailed educational content.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LearningSubtopic entity."
+        },
+        "topicId": {
+          "type": "string",
+          "description": "Reference to the parent LearningTopic. (Relationship: LearningTopic 1:N LearningSubtopic)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The title or name of the subtopic (e.g., 'Introduction', 'Causes', 'Solutions')."
+        },
+        "content": {
+          "type": "string",
+          "description": "The structured educational content for this subtopic, potentially in Markdown or HTML format."
+        },
+        "order": {
+          "type": "number",
+          "description": "The display order of this subtopic within its parent topic."
+        }
+      },
+      "required": [
+        "id",
+        "topicId",
+        "name",
+        "content",
+        "order"
+      ]
+    },
+    "LearningQuizAttempt": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LearningQuizAttempt",
+      "type": "object",
+      "description": "Records a user's attempt at an AI-generated quiz based on a specific learning subtopic, including the dynamically generated questions and the user's responses.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LearningQuizAttempt entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who attempted the quiz. (Relationship: UserProfile 1:N LearningQuizAttempt)"
+        },
+        "subtopicId": {
+          "type": "string",
+          "description": "Reference to the LearningSubtopic for which this quiz was generated. (Relationship: LearningSubtopic 1:N LearningQuizAttempt)"
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the quiz attempt began.",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the quiz attempt was completed.",
+          "format": "date-time"
+        },
+        "score": {
+          "type": "number",
+          "description": "The number of correct answers achieved in this quiz attempt."
+        },
+        "totalQuestions": {
+          "type": "number",
+          "description": "The total number of questions presented in this quiz attempt."
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "The percentage of correct answers in this quiz attempt (e.g., 0.75 for 75%)."
+        },
+        "quizDetails": {
+          "type": "array",
+          "description": "An array of objects, each detailing a specific question presented in the quiz and the user's response.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "subtopicId",
+        "startedAt",
+        "completedAt",
+        "score",
+        "totalQuestions",
+        "accuracy",
+        "quizDetails"
+      ]
+    },
+    "GameModule": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GameModule",
+      "type": "object",
+      "description": "Defines a type of gamified learning experience available in the 'Brain Games' section (e.g., Eco Crossword Puzzle, Flashcards Learning Game).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GameModule entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the game module (e.g., 'Eco Crossword Puzzle')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of what the game entails and its learning objectives."
+        },
+        "type": {
+          "type": "string",
+          "description": "Categorical type of the game, useful for internal logic and content generation (e.g., 'Crossword', 'Flashcard', 'Quiz', 'MatchPairs')."
+        },
+        "iconUrl": {
+          "type": "string",
+          "description": "URL to an icon representing this game module in the UI.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "type"
+      ]
+    },
+    "GameSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GameSession",
+      "type": "object",
+      "description": "Records a single, continuous play-through instance of a specific game module by a user, tracking overall performance.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GameSession entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who played this game session. (Relationship: UserProfile 1:N GameSession)"
+        },
+        "gameModuleId": {
+          "type": "string",
+          "description": "Reference to the GameModule that was played in this session. (Relationship: GameModule 1:N GameSession)"
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the game session began.",
+          "format": "date-time"
+        },
+        "endedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the game session ended.",
+          "format": "date-time"
+        },
+        "totalScore": {
+          "type": "number",
+          "description": "The cumulative score achieved by the user across all rounds in this game session."
+        },
+        "totalCorrectAnswers": {
+          "type": "number",
+          "description": "The total count of correct answers across all rounds in this game session."
+        },
+        "totalQuestionsAttempted": {
+          "type": "number",
+          "description": "The total count of questions or interactions attempted across all rounds in this game session."
+        },
+        "highestLevelCompleted": {
+          "type": "number",
+          "description": "The highest level or round number successfully completed within this game session."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "gameModuleId",
+        "startedAt",
+        "totalScore",
+        "totalCorrectAnswers",
+        "totalQuestionsAttempted",
+        "highestLevelCompleted"
+      ]
+    },
+    "GameRound": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GameRound",
+      "type": "object",
+      "description": "Represents a distinct round or level played within a GameSession, storing its specific dynamically generated content and the user's detailed responses.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GameRound entity."
+        },
+        "gameSessionId": {
+          "type": "string",
+          "description": "Reference to the parent GameSession this round belongs to. (Relationship: GameSession 1:N GameRound)"
+        },
+        "roundNumber": {
+          "type": "number",
+          "description": "The sequential number of this round within its game session."
+        },
+        "scoreAchieved": {
+          "type": "number",
+          "description": "The score earned by the user in this specific round."
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "The percentage of correct interactions or answers in this round (e.g., 0.8 for 80%)."
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when this specific round began.",
+          "format": "date-time"
+        },
+        "endedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when this specific round ended.",
+          "format": "date-time"
+        },
+        "roundSpecificContent": {
+          "type": "string",
+          "description": "A JSON string storing the dynamically generated content (questions, clues, terms, images) for this specific round, allowing for review or replayability of the exact round. Its internal structure is game-specific."
+        },
+        "userResponses": {
+          "type": "array",
+          "description": "An array of objects detailing each individual interaction or question response within this round, including user answers, correctness, and explanations.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "gameSessionId",
+        "roundNumber",
+        "scoreAchieved",
+        "accuracy",
+        "startedAt",
+        "endedAt",
+        "roundSpecificContent",
+        "userResponses"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. Access is restricted to the owner matching the {userId} in the path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching 'request.auth.uid'."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/ecoActions/{ecoActionId}",
+        "definition": {
+          "entityName": "EcoAction",
+          "schema": {
+            "$ref": "#/backend/entities/EcoAction"
+          },
+          "description": "Records individual environmental actions logged by a user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who performed the action, matching 'request.auth.uid'."
+            },
+            {
+              "name": "ecoActionId",
+              "description": "The unique ID of the specific eco-action logged."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/learningTopics/{topicId}",
+        "definition": {
+          "entityName": "LearningTopic",
+          "schema": {
+            "$ref": "#/backend/entities/LearningTopic"
+          },
+          "description": "Contains main environmental learning topics. Accessible read-only by all authenticated users.",
+          "params": [
+            {
+              "name": "topicId",
+              "description": "The unique ID of the learning topic."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/learningTopics/{topicId}/subtopics/{subtopicId}",
+        "definition": {
+          "entityName": "LearningSubtopic",
+          "schema": {
+            "$ref": "#/backend/entities/LearningSubtopic"
+          },
+          "description": "Stores detailed content for subtopics within a learning topic. Accessible read-only by all authenticated users.",
+          "params": [
+            {
+              "name": "topicId",
+              "description": "The unique ID of the parent learning topic."
+            },
+            {
+              "name": "subtopicId",
+              "description": "The unique ID of the specific learning subtopic."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/learningQuizAttempts/{quizAttemptId}",
+        "definition": {
+          "entityName": "LearningQuizAttempt",
+          "schema": {
+            "$ref": "#/backend/entities/LearningQuizAttempt"
+          },
+          "description": "Logs a user's attempt at an AI-generated quiz for a subtopic. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who attempted the quiz, matching 'request.auth.uid'."
+            },
+            {
+              "name": "quizAttemptId",
+              "description": "The unique ID of the specific quiz attempt."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gameModules/{gameModuleId}",
+        "definition": {
+          "entityName": "GameModule",
+          "schema": {
+            "$ref": "#/backend/entities/GameModule"
+          },
+          "description": "Defines available game types in the 'Brain Games' section. Accessible read-only by all authenticated users.",
+          "params": [
+            {
+              "name": "gameModuleId",
+              "description": "The unique ID of the game module."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/gameSessions/{gameSessionId}",
+        "definition": {
+          "entityName": "GameSession",
+          "schema": {
+            "$ref": "#/backend/entities/GameSession"
+          },
+          "description": "Records a user's overall session for a specific game module. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who played the game, matching 'request.auth.uid'."
+            },
+            {
+              "name": "gameSessionId",
+              "description": "The unique ID of the specific game session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/gameSessions/{gameSessionId}/gameRounds/{gameRoundId}",
+        "definition": {
+          "entityName": "GameRound",
+          "schema": {
+            "$ref": "#/backend/entities/GameRound"
+          },
+          "description": "Records details for a single round within a game session. For authorization independence, each document MUST include a denormalized 'userId' field from its parent GameSession.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who played the round, matching 'request.auth.uid'."
+            },
+            {
+              "name": "gameSessionId",
+              "description": "The unique ID of the parent game session."
+            },
+            {
+              "name": "gameRoundId",
+              "description": "The unique ID of the specific game round."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure prioritizes Authorization Independence and Structural Segregation to ensure secure, scalable, and easily debuggable security rules. All static, globally accessible learning content and game definitions are placed in root-level collections (`/learningTopics`, `/gameModules`) with read-only access for all authenticated users. This aligns with the 'Homogeneous Security Posture' mandate (B), as all documents within these collections share the same security requirements.\n\nUser-specific data, including profiles, eco-actions, quiz attempts, and game sessions/rounds, is strictly segregated under individual user paths (`/users/{userId}/...`). This uses the 'Path-Based Ownership' and 'Hierarchical Paths for User-Owned Data' principles (C), making security rules straightforward: `request.auth.uid` must match `{userId}` in the path for read/write access.\n\n**Authorization Independence (CRITICAL - A):**\nTo eliminate the need for `get()` calls in security rules, crucial for maintaining atomic operations and debuggability, the `userId` is explicitly denormalized where necessary. For example:\n*   `UserProfile` is directly under `/users/{userId}` where `userId` is `request.auth.uid`.\n*   `EcoAction`, `LearningQuizAttempt`, and `GameSession` documents explicitly include `userId` and are stored under `/users/{userId}/...`. The path's `{userId}` wildcard ensures `request.auth.uid` validation is direct.\n*   **Crucially for `GameRound`:** While `GameRound` is a subcollection of `GameSession`, its schema, as provided, does not directly contain `userId`. To achieve Authorization Independence for `GameRound`, its documents *must* include the `userId` from its parent `GameSession`. This allows a `GameRound` document to be verified directly against `request.auth.uid` without having to `get()` the parent `GameSession` document, thereby supporting atomic writes and simplifying rules (e.g., `allow read, write: if request.auth.uid == resource.data.userId;`). This denormalization is explicitly stated in the `GameRound` path description.\n\n**Querying for Authorization Purposes (QAPs - D):**\nThe structure inherently supports secure `list` operations without requiring rules to act as filters. For user-specific data, a user can only `list` documents within their own `/users/{userId}/...` path. For example, `db.collection('users').doc(uid).collection('ecoActions').get()` will only return the current user's eco-actions. For the public content (learning topics, game modules), all authenticated users are permitted to `list` them, as they are globally readable.\n\nThis design ensures that security logic is primarily structural rather than reliant on complex, error-prone `get()` calls, leading to a robust and maintainable Firestore database."
+  }
+}
+    

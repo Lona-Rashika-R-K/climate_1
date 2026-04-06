@@ -1,0 +1,88 @@
+{
+  "placeholderImages": [
+    {
+      "id": "quiz",
+      "description": "A brain with circuits, representing a quiz.",
+      "imageUrl": "https://picsum.photos/seed/quiz/600/400",
+      "imageHint": "brain quiz"
+    },
+    {
+      "id": "flashcards",
+      "description": "A stack of flashcards.",
+      "imageUrl": "https://picsum.photos/seed/flashcards/600/400",
+      "imageHint": "cards learning"
+    },
+    {
+      "id": "true-false",
+      "description": "A checkmark and a cross mark.",
+      "imageUrl": "https://picsum.photos/seed/true-false/600/400",
+      "imageHint": "check cross"
+    },
+    {
+      "id": "guess-term",
+      "description": "A person thinking with a question mark.",
+      "imageUrl": "https://picsum.photos/seed/guess/600/400",
+      "imageHint": "thinking question"
+    },
+    {
+      "id": "crossword",
+      "description": "A crossword puzzle grid.",
+      "imageUrl": "https://picsum.photos/seed/crossword/600/400",
+      "imageHint": "crossword puzzle"
+    },
+    {
+      "id": "coming-soon-1",
+      "description": "A construction sign.",
+      "imageUrl": "https://picsum.photos/seed/coming1/600/400",
+      "imageHint": "coming soon"
+    },
+    {
+      "id": "coming-soon-2",
+      "description": "A futuristic gear.",
+      "imageUrl": "https://picsum.photos/seed/coming2/600/400",
+      "imageHint": "gear abstract"
+    },
+    {
+      "id": "learning-climate",
+      "description": "A misty lake with trees representing climate change.",
+      "imageUrl": "https://picsum.photos/seed/climate/600/400",
+      "imageHint": "misty lake"
+    },
+    {
+      "id": "learning-waste",
+      "description": "Misty mountains representing waste management.",
+      "imageUrl": "https://picsum.photos/seed/waste/600/400",
+      "imageHint": "misty mountains"
+    },
+    {
+      "id": "learning-causes",
+      "description": "Industrial smokestacks.",
+      "imageUrl": "https://picsum.photos/seed/causes/600/400",
+      "imageHint": "factory smoke"
+    },
+    {
+      "id": "learning-effects",
+      "description": "A cracked dry earth.",
+      "imageUrl": "https://picsum.photos/seed/effects/600/400",
+      "imageHint": "cracked earth"
+    },
+    {
+      "id": "learning-solutions",
+      "description": "A person planting a seedling.",
+      "imageUrl": "https://picsum.photos/seed/solutions/600/400",
+      "imageHint": "planting seedling"
+    },
+    {
+      "id": "learning-casestudies",
+      "description": "A city with green buildings.",
+      "imageUrl": "https://picsum.photos/seed/casestudies/600/400",
+      "imageHint": "green city"
+    },
+    {
+      "id": "wm-solutions",
+      "description": "A set of recycling bins.",
+      "imageUrl": "https://picsum.photos/seed/wm-solutions/600/400",
+      "imageHint": "recycling bins"
+    }
+  ]
+}
